@@ -1,0 +1,250 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USERS ====================
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique @db.VarChar(50)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  displayName  String   @map("display_name") @db.VarChar(100)
+  avatarUrl    String?  @map("avatar_url") @db.VarChar(500)
+  bio          String?  @db.VarChar(500)
+  status       String   @default("online") @db.VarChar(20) // online, offline, away, busy
+  lastSeen     DateTime @default(now()) @map("last_seen")
+  isVerified   Boolean  @default(false) @map("is_verified")
+  phoneNumber  String?  @unique @map("phone_number") @db.VarChar(20)
+  otpCode      String?  @map("otp_code") @db.VarChar(10)
+  otpExpiry    DateTime? @map("otp_expiry")
+  otpLastReq   DateTime? @map("otp_last_req")
+  role         String   @default("user") @db.VarChar(20)
+  isSuspended  Boolean  @default(false) @map("is_suspended")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  devices           Device[]
+  sentMessages      Message[]        @relation("SentMessages")
+  contactsAdded     Contact[]        @relation("ContactUser")
+  contactsOf        Contact[]        @relation("ContactOf")
+  groupMemberships  GroupMember[]
+  createdGroups     Group[]          @relation("GroupCreator")
+  uploadedFiles     File[]
+  pushSubscriptions PushSubscription[]
+  callsInitiated    Call[]           @relation("CallInitiator")
+  callsReceived     Call[]           @relation("CallReceiver")
+
+  @@map("users")
+}
+
+// ==================== DEVICES ====================
+model Device {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  deviceToken  String   @unique @map("device_token") @db.VarChar(500)
+  deviceName   String   @map("device_name") @db.VarChar(100)
+  platform     String   @db.VarChar(50) // android, ios, windows, linux, web
+  refreshToken String?  @map("refresh_token") @db.VarChar(500)
+  lastActive   DateTime @default(now()) @map("last_active")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pushSubscriptions PushSubscription[]
+
+  @@index([userId])
+  @@map("devices")
+}
+
+// ==================== CONTACTS ====================
+model Contact {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  contactUserId String   @map("contact_user_id")
+  nickname      String?  @db.VarChar(100)
+  isBlocked     Boolean  @default(false) @map("is_blocked")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user        User @relation("ContactUser", fields: [userId], references: [id], onDelete: Cascade)
+  contactUser User @relation("ContactOf", fields: [contactUserId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contactUserId])
+  @@index([userId])
+  @@map("contacts")
+}
+
+// ==================== GROUPS ====================
+model Group {
+  id          String   @id @default(uuid())
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(500)
+  avatarUrl   String?  @map("avatar_url") @db.VarChar(500)
+  createdBy   String   @map("created_by")
+  inviteCode  String   @unique @map("invite_code") @db.VarChar(20)
+  maxMembers  Int      @default(256) @map("max_members")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  creator  User          @relation("GroupCreator", fields: [createdBy], references: [id])
+  members  GroupMember[]
+  messages Message[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  id       String   @id @default(uuid())
+  groupId  String   @map("group_id")
+  userId   String   @map("user_id")
+  role     String   @default("member") @db.VarChar(20) // admin, member
+  joinedAt DateTime @default(now()) @map("joined_at")
+  isMuted  Boolean  @default(false) @map("is_muted")
+
+  // Relations
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([groupId])
+  @@index([userId])
+  @@map("group_members")
+}
+
+// ==================== MESSAGES ====================
+model Message {
+  id               String    @id @default(uuid())
+  senderId         String    @map("sender_id")
+  receiverId       String?   @map("receiver_id") // null if group message
+  groupId          String?   @map("group_id") // null if direct message
+  contentEncrypted String    @map("content_encrypted") @db.Text // AES-256 encrypted
+  messageType      String    @default("text") @map("message_type") @db.VarChar(20) // text, image, file, audio, video, call
+  replyToId        String?   @map("reply_to_id")
+  status           String    @default("sent") @db.VarChar(20) // sent, delivered, read
+  isDeleted        Boolean   @default(false) @map("is_deleted")
+  deletedAt        DateTime? @map("deleted_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  sender    User      @relation("SentMessages", fields: [senderId], references: [id])
+  group     Group?    @relation(fields: [groupId], references: [id])
+  replyTo   Message?  @relation("Replies", fields: [replyToId], references: [id])
+  replies   Message[] @relation("Replies")
+  file      File?
+  reactions Reaction[]
+  readBy    MessageRead[]
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([groupId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+// ==================== MESSAGE READ STATUS ====================
+model MessageRead {
+  id        String   @id @default(uuid())
+  messageId String   @map("message_id")
+  userId    String   @map("user_id")
+  readAt    DateTime @default(now()) @map("read_at")
+
+  // Relations
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@map("message_reads")
+}
+
+// ==================== REACTIONS ====================
+model Reaction {
+  id        String   @id @default(uuid())
+  messageId String   @map("message_id")
+  userId    String   @map("user_id")
+  emoji     String   @db.VarChar(10)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId, emoji])
+  @@map("reactions")
+}
+
+// ==================== FILES ====================
+model File {
+  id            String   @id @default(uuid())
+  messageId     String   @unique @map("message_id")
+  uploaderId    String   @map("uploader_id")
+  originalName  String   @map("original_name") @db.VarChar(255)
+  storagePath   String   @map("storage_path") @db.VarChar(500)
+  thumbnailPath String?  @map("thumbnail_path") @db.VarChar(500)
+  mimeType      String   @map("mime_type") @db.VarChar(100)
+  fileSize      Int      @map("file_size") // in bytes
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  // Relations
+  message  Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  uploader User    @relation(fields: [uploaderId], references: [id])
+
+  @@map("files")
+}
+
+// ==================== CALLS ====================
+model Call {
+  id         String    @id @default(uuid())
+  initiatorId String   @map("initiator_id")
+  receiverId  String   @map("receiver_id")
+  callType    String   @map("call_type") @db.VarChar(20) // voice, video
+  status      String   @default("ringing") @db.VarChar(20) // ringing, accepted, rejected, ended, missed
+  startedAt   DateTime? @map("started_at")
+  endedAt     DateTime? @map("ended_at")
+  duration    Int?     // in seconds
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  // Relations
+  initiator User @relation("CallInitiator", fields: [initiatorId], references: [id])
+  receiver  User @relation("CallReceiver", fields: [receiverId], references: [id])
+
+  @@index([initiatorId])
+  @@index([receiverId])
+  @@map("calls")
+}
+
+// ==================== PUSH SUBSCRIPTIONS ====================
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  deviceId  String   @map("device_id")
+  endpoint  String   @db.Text
+  p256dh    String   @db.VarChar(500)
+  auth      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId])
+  @@map("push_subscriptions")
+}
+
+// ==================== SETTINGS ====================
+model Setting {
+  key   String @id @db.VarChar(100)
+  value String @db.Text
+  
+  @@map("settings")
+}

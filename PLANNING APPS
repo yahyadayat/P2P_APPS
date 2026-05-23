@@ -1,0 +1,25 @@
+saya ingin membuat aplikasi yang dapat berkomunikasi via text, voice, video dan kirim file, bisa meeting voice dan video conference. berbasisi web yang dapat di akses via device android, ios dan huawei termasik windows dan linux
+aplikasi ini akan berbasis P2P peer to peer communication dan untuk teknologi yang digunakan terserah anda yang paling sesuai dan modern, bisa enkripsi data agar tidak bisa di sadap 
+berikan yang terbaik yang bisa anda berikan, aplikasi ringan dan responsif, tidak memakan resource besar
+dalam pembuatan aplikasi ini saya ingin membagi menjadi beberapa tahap agar lebih mudah di implementasikan
+bisakah anda membantu membuat rencana pembuatan aplikasi ini?
+perencanaanya harus jelas dan terperinci    
+design aplikasi harus modern dan responsif, gunakan tailwindcss dan ui harus minimalis dan smooth dan menggunakan bahasa indonesia 
+aplikasi bersifat dinamis bisa untuk penambahan fitur di kemudian hari dan untuk database menggunakan mysql dan mudah di implementasikan 
+gunakan framework yang paling sesuai, mudah dan ringan agar performa aplikasi tetap terjaga meskipun fitur di tambah
+aplikasi akan membutuhkan proses autentikasi pengguna, jadi harus ada fitur registrasi dan login 
+cukup 1x login untuk terhubung menggunakan aplikasi ini
+device tidak akan log out jika pengguna tidak menekan tombol logout dari handphone nya, 
+berikan fitur yang maksimal dan terbaik, bisa di samakan dengan aplikasi whatsapp atau telegram, tapi lebih unggul dari keduanya
+aplikasi harus bisa berjalan di latar belakang meskipun aplikasi di tutup
+buat aplikasi ini dengan sangat teliti, jangan ada eror 
+jangan ada kesalahan
+buatlah perencanaan yang detail dan terperinci
+harus multi device, bisa login di lebih dari 1 device
+aplikasi ini diberi nama "P2ture", dengan tagline "Communication for Future"
+untuk desain menggunakan bahasa visual jepang minimalist dan modern dan professional 
+bisakah kamu buatkan gambar tampilan aplikasi ini terlebih dahulu? 
+tolong berikan yg terbaik, jangan malas, jangan menipu, jangan mengurangi kualitas, berikan yg terbaik 
+buatlah perencanaannya dengan detail dan terperinci, berikan juga dokumentasi yang lengkap dan jelas tentang cara kerja aplikasi ini, 
+lengkapi halaman panduan untuk pengguna baru
+
