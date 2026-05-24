@@ -62,7 +62,7 @@ export default function ChatPage() {
     try {
       const parsedUser = JSON.parse(stored);
       setUser(parsedUser);
-      
+
       // Fetch contacts
       fetch(`/api/contacts?userId=${parsedUser.id}`)
         .then(res => res.json())
@@ -117,7 +117,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (!user?.id) return;
     const socket = getSocket();
-    
+
     const handleGlobalReceive = (data: any) => {
       // Jika pesan diterima, TAPI kita tidak sedang membuka chat dengan pengirim tersebut
       // Maka statusnya adalah "delivered" (terkirim) bukan "read" (dibaca)
@@ -128,7 +128,7 @@ export default function ChatPage() {
           receiverId: user.id,
           status: "delivered"
         });
-        
+
         fetch("/api/messages", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -165,7 +165,7 @@ export default function ChatPage() {
         if (!exists) {
           setChats(prev => [newChat, ...prev]);
         }
-        
+
         setSelectedChat(exists || newChat);
         setIsSearchModalOpen(false);
         setSearchUserQuery("");
@@ -181,7 +181,7 @@ export default function ChatPage() {
   const handleLogout = useCallback(async () => {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-    } catch {}
+    } catch { }
     localStorage.removeItem("p2ture_user");
     localStorage.removeItem("p2ture_access_token");
     router.push("/login");
@@ -206,263 +206,263 @@ export default function ChatPage() {
     <CallProvider currentUserId={user.id}>
       <div className="app-layout" data-theme={isDark ? "dark" : "light"}>
         <CallModal />
-        <SettingsModal 
-          user={user} 
-          isOpen={isSettingsOpen} 
-          onClose={() => setIsSettingsOpen(false)} 
-          onUpdateUser={setUser} 
+        <SettingsModal
+          user={user}
+          isOpen={isSettingsOpen}
+          onClose={() => setIsSettingsOpen(false)}
+          onUpdateUser={setUser}
         />
         {/* Mobile Overlay */}
-      {sidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 99, backdropFilter: "blur(4px)" }}
-        />
-      )}
+        {sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 99, backdropFilter: "blur(4px)" }}
+          />
+        )}
 
-      {/* SIDEBAR */}
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
-        {/* Sidebar Header */}
-        <div
-          style={{
-            padding: "16px",
-            borderBottom: "1px solid var(--border-color)",
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-          }}
-        >
-          {/* Logo */}
+        {/* SIDEBAR */}
+        <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
+          {/* Sidebar Header */}
           <div
             style={{
-              width: "36px", height: "36px",
-              background: "var(--gradient-brand)",
-              borderRadius: "10px",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0,
+              padding: "16px",
+              borderBottom: "1px solid var(--border-color)",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 44 44" fill="none">
-              <circle cx="15" cy="22" r="8" stroke="white" strokeWidth="2.5" opacity="0.8" />
-              <circle cx="29" cy="22" r="8" stroke="white" strokeWidth="2.5" opacity="0.8" />
-              <circle cx="22" cy="22" r="3" fill="white" />
-            </svg>
-          </div>
-          <div style={{ flex: 1 }}>
-            <h2 className="gradient-text" style={{ fontWeight: 700, fontSize: "16px", lineHeight: 1 }}>P2Ture</h2>
-            <p style={{ fontSize: "10px", color: "var(--text-muted)", marginTop: "2px" }}>Communication for Future</p>
-          </div>
-          {/* New Chat Button */}
-          <button className="btn btn-icon btn-ghost" title="Chat baru" id="btn-new-chat" onClick={() => setIsSearchModalOpen(true)}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-              <line x1="12" x2="12" y1="8" y2="16"/>
-              <line x1="8" x2="16" y1="12" y2="12"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Search */}
-        <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border-color)" }}>
-          <div className="input-group">
-            <svg className="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input
-              id="chat-search"
-              type="text"
-              placeholder="Cari percakapan..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="input"
-              style={{ paddingLeft: "40px", background: "var(--bg-tertiary)", fontSize: "13px" }}
-            />
-          </div>
-        </div>
-
-        {/* Chat List */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "8px 0" }}>
-          {filteredChats.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--text-muted)" }}>
-              <p style={{ fontSize: "14px" }}>Tidak ada hasil</p>
+            {/* Logo */}
+            <div
+              style={{
+                width: "36px", height: "36px",
+                background: "var(--gradient-brand)",
+                borderRadius: "10px",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 44 44" fill="none">
+                <circle cx="15" cy="22" r="8" stroke="white" strokeWidth="2.5" opacity="0.8" />
+                <circle cx="29" cy="22" r="8" stroke="white" strokeWidth="2.5" opacity="0.8" />
+                <circle cx="22" cy="22" r="3" fill="white" />
+              </svg>
             </div>
-          ) : (
-            filteredChats.map((chat) => (
-              <button
-                key={chat.id}
-                id={`chat-item-${chat.id}`}
-                onClick={() => { setSelectedChat(chat); setSidebarOpen(false); }}
-                style={{
-                  width: "100%", display: "flex", alignItems: "center", gap: "12px",
-                  padding: "12px 16px", background: selectedChat?.id === chat.id ? "var(--bg-hover)" : "transparent",
-                  border: "none", cursor: "pointer", textAlign: "left",
-                  borderRadius: "0",
-                  transition: "background var(--transition-fast)",
-                  borderLeft: selectedChat?.id === chat.id ? "3px solid var(--p2t-primary)" : "3px solid transparent",
-                }}
-                onMouseEnter={(e) => { if (selectedChat?.id !== chat.id) e.currentTarget.style.background = "var(--bg-hover)"; }}
-                onMouseLeave={(e) => { if (selectedChat?.id !== chat.id) e.currentTarget.style.background = "transparent"; }}
-              >
-                {/* Avatar */}
-                <div style={{ position: "relative", flexShrink: 0 }}>
-                  <div
-                    className="avatar"
-                    style={{
-                      width: "46px", height: "46px", fontSize: "17px",
-                      background: chat.type === "group"
-                        ? "linear-gradient(135deg, #8B5CF6, #4F8EF7)"
-                        : "var(--gradient-brand)",
-                    }}
-                  >
-                    {chat.type === "group" ? (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                        <circle cx="9" cy="7" r="4"/>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                      </svg>
-                    ) : (
-                      getInitials(chat.name)
-                    )}
-                  </div>
-                  {chat.isOnline && (
-                    <div
-                      style={{
-                        width: "11px", height: "11px", background: "var(--p2t-success)",
-                        borderRadius: "50%", border: "2px solid var(--bg-primary)",
-                        position: "absolute", bottom: "1px", right: "1px",
-                      }}
-                    />
-                  )}
-                </div>
+            <div style={{ flex: 1 }}>
+              <h2 className="gradient-text" style={{ fontWeight: 700, fontSize: "16px", lineHeight: 1 }}>P2Ture</h2>
+              <p style={{ fontSize: "10px", color: "var(--text-muted)", marginTop: "2px" }}>Communication for Future</p>
+            </div>
+            {/* New Chat Button */}
+            <button className="btn btn-icon btn-ghost" title="Chat baru" id="btn-new-chat" onClick={() => setIsSearchModalOpen(true)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <line x1="12" x2="12" y1="8" y2="16" />
+                <line x1="8" x2="16" y1="12" y2="12" />
+              </svg>
+            </button>
+          </div>
 
-                {/* Content */}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "3px" }}>
-                    <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {chat.name}
-                    </span>
-                    <span style={{ fontSize: "11px", color: chat.unreadCount > 0 ? "var(--p2t-primary)" : "var(--text-muted)", flexShrink: 0, marginLeft: "8px" }}>
-                      {formatTime(chat.lastMessageTime)}
-                    </span>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <p style={{ fontSize: "12px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>
-                      {chat.lastMessage}
-                    </p>
-                    {chat.unreadCount > 0 && (
-                      <span className="badge" style={{ marginLeft: "8px", flexShrink: 0 }}>
-                        {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </button>
-            ))
-          )}
-        </div>
+          {/* Search */}
+          <div style={{ padding: "12px 16px", borderBottom: "1px solid var(--border-color)" }}>
+            <div className="input-group">
+              <svg className="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.35-4.35" />
+              </svg>
+              <input
+                id="chat-search"
+                type="text"
+                placeholder="Cari percakapan..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="input"
+                style={{ paddingLeft: "40px", background: "var(--bg-tertiary)", fontSize: "13px" }}
+              />
+            </div>
+          </div>
 
-        {/* User Profile Footer */}
-        <div style={{ padding: "16px", borderTop: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: "12px", background: "var(--bg-tertiary)" }}>
-          <div className="avatar avatar-sm" style={{ fontSize: "12px" }}>
-            {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt="Avatar" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} />
+          {/* Chat List */}
+          <div style={{ flex: 1, overflowY: "auto", padding: "8px 0" }}>
+            {filteredChats.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "40px 20px", color: "var(--text-muted)" }}>
+                <p style={{ fontSize: "14px" }}>Tidak ada hasil</p>
+              </div>
             ) : (
-              getInitials(user.displayName)
+              filteredChats.map((chat) => (
+                <button
+                  key={chat.id}
+                  id={`chat-item-${chat.id}`}
+                  onClick={() => { setSelectedChat(chat); setSidebarOpen(false); }}
+                  style={{
+                    width: "100%", display: "flex", alignItems: "center", gap: "12px",
+                    padding: "12px 16px", background: selectedChat?.id === chat.id ? "var(--bg-hover)" : "transparent",
+                    border: "none", cursor: "pointer", textAlign: "left",
+                    borderRadius: "0",
+                    transition: "background var(--transition-fast)",
+                    borderLeft: selectedChat?.id === chat.id ? "3px solid var(--p2t-primary)" : "3px solid transparent",
+                  }}
+                  onMouseEnter={(e) => { if (selectedChat?.id !== chat.id) e.currentTarget.style.background = "var(--bg-hover)"; }}
+                  onMouseLeave={(e) => { if (selectedChat?.id !== chat.id) e.currentTarget.style.background = "transparent"; }}
+                >
+                  {/* Avatar */}
+                  <div style={{ position: "relative", flexShrink: 0 }}>
+                    <div
+                      className="avatar"
+                      style={{
+                        width: "46px", height: "46px", fontSize: "17px",
+                        background: chat.type === "group"
+                          ? "linear-gradient(135deg, #8B5CF6, #4F8EF7)"
+                          : "var(--gradient-brand)",
+                      }}
+                    >
+                      {chat.type === "group" ? (
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      ) : (
+                        getInitials(chat.name)
+                      )}
+                    </div>
+                    {chat.isOnline && (
+                      <div
+                        style={{
+                          width: "11px", height: "11px", background: "var(--p2t-success)",
+                          borderRadius: "50%", border: "2px solid var(--bg-primary)",
+                          position: "absolute", bottom: "1px", right: "1px",
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  {/* Content */}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "3px" }}>
+                      <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {chat.name}
+                      </span>
+                      <span style={{ fontSize: "11px", color: chat.unreadCount > 0 ? "var(--p2t-primary)" : "var(--text-muted)", flexShrink: 0, marginLeft: "8px" }}>
+                        {formatTime(chat.lastMessageTime)}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <p style={{ fontSize: "12px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1 }}>
+                        {chat.lastMessage}
+                      </p>
+                      {chat.unreadCount > 0 && (
+                        <span className="badge" style={{ marginLeft: "8px", flexShrink: 0 }}>
+                          {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              ))
             )}
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: "13px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {user.displayName}
+
+          {/* User Profile Footer */}
+          <div style={{ padding: "16px", borderTop: "1px solid var(--border-color)", display: "flex", alignItems: "center", gap: "12px", background: "var(--bg-tertiary)" }}>
+            <div className="avatar avatar-sm" style={{ fontSize: "12px" }}>
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt="Avatar" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} />
+              ) : (
+                getInitials(user.displayName)
+              )}
             </div>
-            <div style={{ fontSize: "11px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              @{user.username}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "13px", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {user.displayName}
+              </div>
+              <div style={{ fontSize: "11px", color: "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                @{user.username}
+              </div>
             </div>
+            <button className="btn btn-ghost btn-icon" onClick={() => setIsSettingsOpen(true)} title="Pengaturan">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
           </div>
-          <button className="btn btn-ghost btn-icon" onClick={() => setIsSettingsOpen(true)} title="Pengaturan">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </button>
-        </div>
-      </aside>
+        </aside>
 
-      {/* MAIN CONTENT */}
-      <main className="main-content">
-        {selectedChat ? (
-          <ChatWindow chat={selectedChat} currentUser={user} onBack={() => setSidebarOpen(true)} />
-        ) : (
-          <WelcomeScreen user={user} onOpenSidebar={() => setSidebarOpen(true)} />
-        )}
-      </main>
+        {/* MAIN CONTENT */}
+        <main className="main-content">
+          {selectedChat ? (
+            <ChatWindow chat={selectedChat} currentUser={user} onBack={() => setSidebarOpen(true)} />
+          ) : (
+            <WelcomeScreen user={user} onOpenSidebar={() => setSidebarOpen(true)} />
+          )}
+        </main>
 
-      <style>{`
+        <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>
 
-      {/* Search & Add Contact Modal */}
-      {isSearchModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)" }}>
-          <div style={{ background: "var(--bg-secondary)", width: "100%", maxWidth: "400px", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.2)", overflow: "hidden" }}>
-            <div style={{ padding: "16px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ fontSize: "16px", fontWeight: "bold" }}>Cari Pengguna Baru</h3>
-              <button onClick={() => setIsSearchModalOpen(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <div style={{ padding: "16px" }}>
-              <div className="input-group" style={{ marginBottom: "16px" }}>
-                <svg className="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                <input
-                  type="text"
-                  placeholder="Cari username atau nomor HP..."
-                  value={searchUserQuery}
-                  onChange={(e) => setSearchUserQuery(e.target.value)}
-                  className="input"
-                  style={{ paddingLeft: "40px" }}
-                  autoFocus
-                />
+        {/* Search & Add Contact Modal */}
+        {isSearchModalOpen && (
+          <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(4px)" }}>
+            <div style={{ background: "var(--bg-secondary)", width: "100%", maxWidth: "400px", borderRadius: "12px", boxShadow: "0 10px 25px rgba(0,0,0,0.2)", overflow: "hidden" }}>
+              <div style={{ padding: "16px", borderBottom: "1px solid var(--border-color)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <h3 style={{ fontSize: "16px", fontWeight: "bold" }}>Cari Pengguna Baru</h3>
+                <button onClick={() => setIsSearchModalOpen(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer" }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                </button>
               </div>
+              <div style={{ padding: "16px" }}>
+                <div className="input-group" style={{ marginBottom: "16px" }}>
+                  <svg className="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></svg>
+                  <input
+                    type="text"
+                    placeholder="Cari username atau nomor HP..."
+                    value={searchUserQuery}
+                    onChange={(e) => setSearchUserQuery(e.target.value)}
+                    className="input"
+                    style={{ paddingLeft: "40px" }}
+                    autoFocus
+                  />
+                </div>
 
-              {isSearching ? (
-                <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)" }}>Mencari...</div>
-              ) : searchUserResults.length > 0 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "300px", overflowY: "auto" }}>
-                  {searchUserResults.map((target) => (
-                    <div key={target.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px", background: "var(--bg-tertiary)", borderRadius: "8px" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                        <div className="avatar" style={{ width: "36px", height: "36px", fontSize: "14px", background: "var(--gradient-brand)" }}>
-                          {getInitials(target.displayName)}
-                        </div>
-                        <div>
-                          <div style={{ fontWeight: 500, fontSize: "14px" }}>{target.displayName}</div>
-                          <div style={{ fontSize: "12px", color: "var(--text-muted)", display: "flex", gap: "8px" }}>
-                            <span>@{target.username}</span>
-                            {target.phoneNumber && <span>• {target.phoneNumber}</span>}
+                {isSearching ? (
+                  <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)" }}>Mencari...</div>
+                ) : searchUserResults.length > 0 ? (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", maxHeight: "300px", overflowY: "auto" }}>
+                    {searchUserResults.map((target) => (
+                      <div key={target.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px", background: "var(--bg-tertiary)", borderRadius: "8px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                          <div className="avatar" style={{ width: "36px", height: "36px", fontSize: "14px", background: "var(--gradient-brand)" }}>
+                            {getInitials(target.displayName)}
+                          </div>
+                          <div>
+                            <div style={{ fontWeight: 500, fontSize: "14px" }}>{target.displayName}</div>
+                            <div style={{ fontSize: "12px", color: "var(--text-muted)", display: "flex", gap: "8px" }}>
+                              <span>@{target.username}</span>
+                              {target.phoneNumber && <span>• {target.phoneNumber}</span>}
+                            </div>
                           </div>
                         </div>
+                        <button onClick={() => handleAddContactAndChat(target)} className="btn btn-primary" style={{ padding: "6px 12px", fontSize: "12px", borderRadius: "6px" }}>
+                          Chat
+                        </button>
                       </div>
-                      <button onClick={() => handleAddContactAndChat(target)} className="btn btn-primary" style={{ padding: "6px 12px", fontSize: "12px", borderRadius: "6px" }}>
-                        Chat
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : searchUserQuery.length >= 2 ? (
-                <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)", fontSize: "14px" }}>
-                  Pengguna tidak ditemukan
-                </div>
-              ) : (
-                <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)", fontSize: "14px" }}>
-                  Ketik minimal 2 karakter untuk mencari
-                </div>
-              )}
+                    ))}
+                  </div>
+                ) : searchUserQuery.length >= 2 ? (
+                  <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)", fontSize: "14px" }}>
+                    Pengguna tidak ditemukan
+                  </div>
+                ) : (
+                  <div style={{ textAlign: "center", padding: "20px 0", color: "var(--text-muted)", fontSize: "14px" }}>
+                    Ketik minimal 2 karakter untuk mencari
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       </div>
     </CallProvider>
@@ -481,7 +481,7 @@ function WelcomeScreen({ user, onOpenSidebar }: { user: User; onOpenSidebar: () 
         style={{ position: "fixed", top: "16px", left: "16px" }}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+          <line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="18" y2="18" />
         </svg>
       </button>
 
@@ -600,7 +600,7 @@ function ChatWindow({
   const [inputText, setInputText] = useState("");
   const [isTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+
   const receiverId = chat.id.replace("chat-", "");
   const { callUser } = useCall();
 
@@ -630,7 +630,7 @@ function ChatWindow({
           const unreadIds = data.data
             .filter((m: any) => m.senderId !== currentUser.id && m.status !== "read")
             .map((m: any) => m.id);
-          
+
           if (unreadIds.length > 0) {
             // Update via API
             fetch("/api/messages", {
@@ -659,7 +659,7 @@ function ChatWindow({
 
     // Setup Socket.io
     const socket = getSocket();
-    
+
     // Register current user
     socket.emit("register-user", currentUser.id);
 
@@ -694,7 +694,7 @@ function ChatWindow({
 
     const handleStatusUpdate = (data: any) => {
       // Update status centang jika pengirim merespon status-update
-      setMessages(prev => prev.map(m => 
+      setMessages(prev => prev.map(m =>
         m.id === data.messageId ? { ...m, status: data.status } : m
       ));
     };
@@ -711,7 +711,7 @@ function ChatWindow({
   async function sendMessage() {
     if (!inputText.trim()) return;
     const content = inputText.trim();
-    
+
     // Optimistic UI update
     const tempId = Date.now().toString();
     const newMsg: Message = {
@@ -785,7 +785,7 @@ function ChatWindow({
           style={{ marginLeft: "-8px" }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
+            <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
 
@@ -800,8 +800,8 @@ function ChatWindow({
           >
             {chat.type === "group" ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
               </svg>
             ) : (
               getInitials(chat.name)
@@ -823,17 +823,17 @@ function ChatWindow({
         <div style={{ display: "flex", gap: "4px" }}>
           <button onClick={() => callUser(receiverId, "audio", chat.name)} className="btn btn-icon btn-ghost" title="Voice call" id="btn-voice-call" style={{ color: "var(--p2t-success)" }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.11-.11a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.11-.11a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>
           </button>
           <button onClick={() => callUser(receiverId, "video", chat.name)} className="btn btn-icon btn-ghost" title="Video call" id="btn-video-call" style={{ color: "var(--p2t-primary)" }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 10l4.553-2.069A1 1 0 0 1 21 8.82v6.36a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <path d="M15 10l4.553-2.069A1 1 0 0 1 21 8.82v6.36a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
             </svg>
           </button>
           <button className="btn btn-icon btn-ghost" title="Info" id="btn-chat-info">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+              <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
             </svg>
           </button>
         </div>
@@ -885,9 +885,9 @@ function ChatWindow({
               <span>{msg.time}</span>
               {msg.senderId === "me" && (
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={msg.status === "read" ? "var(--p2t-primary)" : "var(--text-muted)"} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  {msg.status === "sent" && <path d="M20 6 9 17l-5-5"/>}
+                  {msg.status === "sent" && <path d="M20 6 9 17l-5-5" />}
                   {(msg.status === "delivered" || msg.status === "read") && (
-                    <><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></>
+                    <><path d="M18 6 7 17l-5-5" /><path d="m22 10-7.5 7.5L13 16" /></>
                   )}
                 </svg>
               )}
@@ -925,7 +925,7 @@ function ChatWindow({
         {/* Attach */}
         <button className="btn btn-icon btn-ghost" title="Lampiran" id="btn-attach" style={{ flexShrink: 0 }}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
           </svg>
         </button>
 
@@ -948,7 +948,7 @@ function ChatWindow({
             id="btn-emoji"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>
+              <circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" x2="9.01" y1="9" y2="9" /><line x1="15" x2="15.01" y1="9" y2="9" />
             </svg>
           </button>
         </div>
@@ -962,13 +962,13 @@ function ChatWindow({
             style={{ flexShrink: 0, width: "42px", height: "42px", padding: 0 }}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/>
+              <path d="m22 2-7 20-4-9-9-4 20-7z" /><path d="M22 2 11 13" />
             </svg>
           </button>
         ) : (
           <button className="btn btn-ghost btn-circle" id="btn-voice-message" style={{ flexShrink: 0, width: "42px", height: "42px", padding: 0 }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" />
             </svg>
           </button>
         )}
